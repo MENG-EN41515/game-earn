@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>游赚宝 - 游戏试玩赚钱平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a14;
+      --bg-secondary: #12122a;
+      --bg-card: #1a1a35;
+      --bg-card-hover: #22224a;
+      --accent-cyan: #00f5d4;
+      --accent-pink: #f72585;
+      --accent-gold: #ffd60a;
+      --accent-purple: #7209b7;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0c0;
+      --text-muted: #6b6b8d;
+      --border: rgba(255,255,255,0.08);
+      --glow-cyan: 0 0 20px rgba(0,245,212,0.3);
+      --glow-gold: 0 0 20px rgba(255,214,10,0.3);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Noto Sans SC',sans-serif;background:var(--bg-primary);color:var(--text-primary);overflow-x:hidden;min-height:100vh}
+    #particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    .toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(20,20,40,0.95);border:1px solid var(--border);border-radius:12px;padding:14px 24px;font-size:14px;font-weight:600;z-index:300;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(10px)}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .toast.success{border-color:var(--accent-cyan);color:var(--accent-cyan)}
+    .toast.error{border-color:var(--accent-pink);color:var(--accent-pink)}
+    .toast.gold{border-color:var(--accent-gold);color:var(--accent-gold)}
+    .loading-overlay{position:fixed;inset:0;background:rgba(10,10,20,0.85);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+    .loading-overlay.show{display:flex}
+    .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-text{color:var(--text-secondary);font-size:14px}
+    .navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,20,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px}
+    .navbar-inner{max-width:1200px;margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-size:22px;font-weight:900;background:linear-gradient(135deg,#00f5d4,#7209b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;user-select:none}
+    .logo span{font-weight:300;opacity:0.7;font-size:14px;margin-left:4px}
+    .nav-links{display:flex;gap:4px;list-style:none}
+    .nav-links li a{color:var(--text-secondary);text-decoration:none;font-size:14px;padding:8px 16px;border-radius:8px;transition:all 0.2s;display:block;font-weight:500}
+    .nav-links li a:hover,.nav-links li a.active{color:var(--text-primary);background:rgba(255,255,255,0.06)}
+    .nav-links li a.active{color:var(--accent-cyan)}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .user-info{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,0.05);border:1px solid var(--border);transition:all 0.2s}
+    .user-info:hover{background:rgba(255,255,255,0.08)}
+    .user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f72585,#7209b7);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+    .user-name{font-size:14px;font-weight:500}
+    .user-balance{font-size:13px;color:var(--accent-gold);font-weight:600}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;background:none;border:none}
+    .hamburger span{width:22px;height:2px;background:var(--text-primary);border-radius:2px;transition:all 0.3s}
+    .hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+    .hamburger.active span:nth-child(2){opacity:0}
+    .hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+    .main-content{position:relative;z-index:1;padding-top:64px}
+    .page{display:none;min-height:calc(100vh - 64px)}
+    .page.active{display:block}
+    .hero-section{max-width:1200px;margin:0 auto;padding:80px 24px 60px;text-align:center}
+    .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(247,37,133,0.15);border:1px solid rgba(247,37,133,0.3);padding:6px 16px;border-radius:20px;font-size:13px;color:#ff6b9d;margin-bottom:24px;animation:pulse-glow 2s infinite}
+    @keyframes pulse-glow{0%,100%{box-shadow:0 0 10px rgba(247,37,133,0.2)}50%{box-shadow:0 0 25px rgba(247,37,133,0.4)}}
+    .hero-badge .dot{width:6px;height:6px;border-radius:50%;background:#ff6b9d;animation:blink 1.5s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+    .hero-title{font-size:clamp(32px,6vw,56px);font-weight:900;line-height:1.15;margin-bottom:16px}
+    .gradient-text{background:linear-gradient(135deg,#00f5d4 0%,#f72585 50%,#ffd60a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-subtitle{font-size:18px;color:var(--text-secondary);margin-bottom:40px;font-weight:300}
+    .hero-stats{display:flex;justify-content:center;gap:48px;margin-bottom:40px;flex-wrap:wrap}
+    .stat-item{text-align:center}
+    .stat-num{font-size:32px;font-weight:900;color:var(--accent-gold)}
+    .stat-label{font-size:13px;color:var(--text-muted);margin-top:4px}
+    .cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+    .btn{padding:14px 32px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;border:none;transition:all 0.25s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    .btn-primary{background:linear-gradient(135deg,#00f5d4,#00c4a7);color:#000;box-shadow:var(--glow-cyan)}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 35px rgba(0,245,212,0.5)}
+    .btn-secondary{background:rgba(255,255,255,0.08);color:var(--text-primary);border:1px solid var(--border)}
+    .btn-secondary:hover{background:rgba(255,255,255,0.12);transform:translateY(-2px)}
+    .income-bar{max-width:1200px;margin:0 auto 40px;padding:0 24px}
+    .income-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .income-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px 20px;text-align:center;transition:all 0.3s}
+    .income-card:hover{border-color:var(--accent-cyan);transform:translateY(-3px);box-shadow:var(--glow-cyan)}
+    .income-card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px}
+    .ic1 .icon{background:rgba(0,245,212,0.15)}
+    .ic2 .icon{background:rgba(255,214,10,0.15)}
+    .ic3 .icon{background:rgba(247,37,133,0.15)}
+    .ic4 .icon{background:rgba(114,9,183,0.15)}
+    .income-value{font-size:24px;font-weight:800;margin-bottom:4px}
+    .income-label{font-size:13px;color:var(--text-muted)}
+    .income-trend{font-size:12px;color:#4ade80;margin-top:6px}
+    .section-header{max-width:1200px;margin:0 auto;padding:40px 24px 20px;display:flex;align-items:center;justify-content:space-between}
+    .section-title{font-size:24px;font-weight:700}
+    .section-title span{color:var(--accent-cyan)}
+    .notice-bar{max-width:1200px;margin:0 auto 20px;padding:0 24px}
+    .notice-inner{background:rgba(247,37,133,0.08);border:1px solid rgba(247,37,133,0.2);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:12px;font-size:14px}
+    .notice-icon{font-size:18px}
+    .notice-text{flex:1;color:var(--text-secondary)}
+    .notice-text a{color:var(--accent-pink);text-decoration:none}
+    .notice-time{font-size:12px;color:var(--text-muted);white-space:nowrap}
+    .tasks-grid{max-width:1200px;margin:0 auto;padding:0 24px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+    .task-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;transition:all 0.3s;cursor:pointer;position:relative;overflow:hidden}
+    .task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#00f5d4,#f72585);opacity:0;transition:opacity 0.3s}
+    .task-card:hover{border-color:rgba(0,245,212,0.3);transform:translateY(-4px);box-shadow:0 8px 40px rgba(0,0,0,0.3)}
+    .task-card:hover::before{opacity:1}
+    .task-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+    .task-icon{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+    .task-info{flex:1}
+    .task-name{font-size:16px;font-weight:700;margin-bottom:4px;line-height:1.3}
+    .task-company{font-size:12px;color:var(--text-muted)}
+    .task-tag{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;flex-shrink:0}
+    .tag-new{background:rgba(247,37,133,0.15);color:#ff6b9d}
+    .tag-hot{background:rgba(255,214,10,0.15);color:var(--accent-gold)}
+    .tag-easy{background:rgba(0,245,212,0.15);color:var(--accent-cyan)}
+    .tag-high{background:rgba(74,222,128,0.15);color:#4ade80}
+    .task-requirements{display:flex;gap:16px;margin-bottom:16px;padding:12px;background:rgba(255,255,255,0.03);border-radius:10px}
+    .task-req{text-align:center;flex:1}
+    .task-req .val{font-size:15px;font-weight:700}
+    .task-req .lab{font-size:11px;color:var(--text-muted);margin-top:2px}
+    .task-footer{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border)}
+    .task-reward{font-size:22px;font-weight:900;color:var(--accent-gold)}
+    .task-reward small{font-size:12px;font-weight:400;color:var(--text-muted)}
+    .task-btn{padding:10px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,#00f5d4,#00c4a7);color:#000;transition:all 0.2s}
+    .task-btn:hover{transform:scale(1.05);box-shadow:var(--glow-cyan)}
+    .task-btn.done{background:rgba(255,255,255,0.1);color:var(--text-muted);cursor:default}
+    .task-btn.claimed{background:rgba(255,214,10,0.2);color:var(--accent-gold);cursor:default}
+    .task-empty{text-align:center;padding:60px;color:var(--text-muted);font-size:16px}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:20px}
+    .modal-overlay.show{display:flex}
+    .modal{background:var(--bg-secondary);border:1px solid var(--border);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:32px;position:relative}
+    .modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.08);border:none;color:var(--text-secondary);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+    .modal-close:hover{background:rgba(255,255,255,0.15);color:#fff}
+    .modal-icon{width:72px;height:72px;border-radius:16px;font-size:36px;margin-bottom:16px;display:flex;align-items:center;justify-content:center}
+    .modal-title{font-size:22px;font-weight:800;margin-bottom:8px}
+    .modal-company{font-size:14px;color:var(--text-muted);margin-bottom:20px}
+    .modal-reward-box{background:rgba(255,214,10,0.1);border:1px solid rgba(255,214,10,0.2);border-radius:12px;padding:16px;text-align:center;margin-bottom:24px}
+    .modal-reward{font-size:32px;font-weight:900;color:var(--accent-gold)}
+    .modal-steps{margin-bottom:24px}
+    .modal-steps h3{font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text-secondary)}
+    .step-item{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+    .step-num{width:28px;height:28px;border-radius:50%;background:var(--accent-cyan);color:#000;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .step-text{font-size:14px;color:var(--text-secondary);line-height:1.5;padding-top:4px}
+    .modal-rules{background:rgba(255,255,255,0.03);border-radius:12px;padding:16px;margin-bottom:24px}
+    .modal-rules h3{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--accent-pink)}
+    .rule-item{font-size:13px;color:var(--text-muted);margin-bottom:6px;padding-left:12px;position:relative}
+    .rule-item::before{content:'•';position:absolute;left:0;color:var(--accent-cyan)}
+    .modal-do-btn{width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,#00f5d4,#00c4a7);color:#000;transition:all 0.25s}
+    .modal-do-btn:hover{box-shadow:var(--glow-cyan);transform:translateY(-1px)}
+    .modal-do-btn.pending{background:rgba(255,214,10,0.3);color:var(--accent-gold);cursor:wait}
+    .modal-do-btn.done-btn{background:rgba(74,222,128,0.2);color:#4ade80;cursor:default}
+    .modal-progress{margin-top:12px;padding:12px;background:rgba(255,214,10,0.08);border-radius:10px;font-size:13px;color:var(--accent-gold);text-align:center}
+    .profile-header-bg{background:linear-gradient(135deg,#1a1a35 0%,#0a0a14 100%);border-bottom:1px solid var(--border);padding:60px 24px 40px;text-align:center}
+    .profile-avatar-lg{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#f72585,#7209b7);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid rgba(255,255,255,0.1)}
+    .profile-name{font-size:22px;font-weight:800;margin-bottom:6px}
+    .profile-id{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+    .profile-vip{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600}
+    .profile-vip.gold{background:rgba(255,214,10,0.15);color:var(--accent-gold);border:1px solid rgba(255,214,10,0.3)}
+    .profile-stats-row{max-width:1200px;margin:-30px auto 0;padding:0 24px;position:relative;z-index:2}
+    .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px}
+    .profile-stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center}
+    .profile-stat-card .val{font-size:28px;font-weight:900;margin-bottom:4px}
+    .profile-stat-card .lab{font-size:13px;color:var(--text-muted)}
+    .profile-stat-card .change{font-size:12px;color:#4ade80;margin-top:4px}
+    .profile-menu{max-width:1200px;margin:0 auto;padding:0 24px 60px}
+    .menu-section{margin-bottom:24px}
+    .menu-section-title{font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;padding:0 4px;margin-bottom:12px}
+    .menu-item{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all 0.2s;position:relative}
+    .menu-item:hover{background:var(--bg-card-hover);border-color:rgba(0,245,212,0.2)}
+    .menu-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .menu-text{flex:1}
+    .menu-text .title{font-size:15px;font-weight:600}
+    .menu-text .sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+    .menu-arrow{color:var(--text-muted);font-size:18px}
+    .menu-badge{background:var(--accent-pink);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+    .menu-badge.success{background:#4ade80}
+    .withdraw-page{max-width:600px;margin:0 auto;padding:40px 24px}
+    .withdraw-balance-card{background:linear-gradient(135deg,#1a1a35,#0a0a14);border:1px solid var(--border);border-radius:20px;padding:32px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+    .withdraw-balance-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,214,10,0.05) 0%,transparent 60%)}
+    .withdraw-balance-label{font-size:14px;color:var(--text-muted);margin-bottom:8px;position:relative}
+    .withdraw-balance-num{font-size:48px;font-weight:900;color:var(--accent-gold);position:relative}
+    .withdraw-balance-num small{font-size:18px;font-weight:400}
+    .withdraw-can-withdraw{font-size:13px;color:var(--accent-gold);margin-top:8px;position:relative}
+    .withdraw-amount-options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+    .withdraw-amount-opt{padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);text-align:center;cursor:pointer;transition:all 0.2s}
+    .withdraw-amount-opt.selected{border-color:var(--accent-cyan);background:rgba(0,245,212,0.1)}
+    .withdraw-amount-opt:hover{border-color:rgba(0,245,212,0.4)}
+    .withdraw-amount-opt .yuan{font-size:22px;font-weight:800}
+    .withdraw-amount-opt .label{font-size:11px;color:var(--text-muted);margin-top:4px}
+    .withdraw-form{margin-bottom:24px}
+    .form-group{margin-bottom:16px}
+    .form-label{font-size:14px;font-weight:600;margin-bottom:8px;display:block}
+    .form-input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:15px;outline:none;transition:border-color 0.2s;font-family:'Noto Sans SC',sans-serif}
+    .form-input:focus{border-color:var(--accent-cyan)}
+    .form-input::placeholder{color:var(--text-muted)}
+    .form-hint{font-size:12px;color:var(--text-muted);margin-top:6px}
+    .invite-page{max-width:700px;margin:0 auto;padding:60px 24px;text-align:center}
+    .invite-hero-icon{font-size:64px;margin-bottom:20px}
+    .invite-title{font-size:32px;font-weight:900;margin-bottom:12px}
+    .invite-sub{font-size:16px;color:var(--text-secondary);margin-bottom:40px}
+    .invite-reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:40px}
+    .invite-reward-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center}
+    .invite-reward-card .icon{font-size:36px;margin-bottom:8px}
+    .invite-reward-card .num{font-size:28px;font-weight:900;color:var(--accent-gold)}
+    .invite-reward-card .lab{font-size:13px;color:var(--text-muted);margin-top:4px}
+    .invite-link-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:24px}
+    .invite-link-label{font-size:13px;color:var(--text-muted);margin-bottom:10px}
+    .invite-link-row{display:flex;gap:12px}
+    .invite-link-input{flex:1;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text-secondary);font-size:14px;font-family:'Noto Sans SC',sans-serif}
+    .invite-copy-btn{padding:12px 24px;border-radius:10px;background:var(--accent-cyan);color:#000;font-weight:700;border:none;cursor:pointer;font-size:14px;transition:all 0.2s;white-space:nowrap}
+    .invite-copy-btn:hover{box-shadow:var(--glow-cyan)}
+    .invite-copy-btn.copied{background:#4ade80}
+    .invite-share-btns{display:flex;gap:12px;justify-content:center;margin-bottom:40px;flex-wrap:wrap}
+    .share-btn{display:flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s}
+    .share-btn:hover{transform:translateY(-2px)}
+    .invite-list{text-align:left}
+    .invite-list-title{font-size:18px;font-weight:700;margin-bottom:16px}
+    .invite-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+    .invite-row-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-purple);display:flex;align-items:center;justify-content:center;font-size:16px}
+    .invite-row-name{flex:1;font-weight:600;font-size:14px}
+    .invite-row-status{font-size:12px;color:#4ade80;font-weight:600}
+    .invite-row-reward{font-size:14px;font-weight:700;color:var(--accent-gold)}
+    .rank-page{max-width:600px;margin:0 auto;padding:40px 24px}
+    .rank-tabs{display:flex;gap:8px;margin-bottom:24px}
+    .rank-tab{flex:1;padding:12px;text-align:center;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'Noto Sans SC',sans-serif;font-size:14px}
+    .rank-tab.active{background:var(--accent-cyan);color:#000;border-color:var(--accent-cyan)}
+    .rank-card{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+    .rank-card.top3{border-color:rgba(255,214,10,0.3)}
+    .rank-num{font-size:20px;font-weight:900;width:36px;text-align:center}
+    .rank-num.gold{color:#ffd700}
+    .rank-num.silver{color:#c0c0c0}
+    .rank-num.bronze{color:#cd7f32}
+    .rank-rank-icon{width:44px;height:44px;font-size:28px}
+    .rank-info{flex:1}
+    .rank-name{font-weight:700;font-size:15px}
+    .rank-task-count{font-size:12px;color:var(--text-muted)}
+    .rank-earnings{font-size:18px;font-weight:900;color:var(--accent-gold)}
+    .rank-earnings small{font-size:11px;font-weight:400}
+    .bottom-tab-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,20,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:8px 0;z-index:100}
+    .tab-items{display:flex;justify-content:space-around}
+    .tab-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;color:var(--text-muted);font-size:11px;cursor:pointer;transition:all 0.2s);background:none;border:none;font-family:'Noto Sans SC',sans-serif}
+    .tab-item.active{color:var(--accent-cyan)}
+    .tab-item .tab-icon{font-size:22px}
+    .tab-item .tab-label{font-weight:600}
+    .auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .auth-box{background:var(--bg-secondary);border:1px solid var(--border);border-radius:24px;padding:40px 32px;width:100%;max-width:400px}
+    .auth-title{font-size:26px;font-weight:900;text-align:center;margin-bottom:8px}
+    .auth-sub{font-size:14px;color:var(--text-muted);text-align:center;margin-bottom:32px}
+    .auth-form .form-group{margin-bottom:16px}
+    .auth-submit{width:100%;padding:15px;border-radius:12px;border:none;background:linear-gradient(135deg,#00f5d4,#00c4a7);color:#000;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;transition:all 0.25s;font-family:'Noto Sans SC',sans-serif}
+    .auth-submit:hover{box-shadow:var(--glow-cyan);transform:translateY(-1px)}
+    .auth-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .auth-footer{text-align:center;margin-top:20px;font-size:14px;color:var(--text-muted)}
+    .auth-footer a{color:var(--accent-cyan);text-decoration:none;cursor:pointer}
+    .mobile-menu{display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.6)}
+    .mobile-menu.show{display:block}
+    .mobile-menu-panel{position:absolute;top:0;left:0;bottom:0;width:280px;background:var(--bg-secondary);border-right:1px solid var(--border);padding:24px;transform:translateX(-100%);transition:transform 0.3s}
+    .mobile-menu.show .mobile-menu-panel{transform:translateX(0)}
+    .mobile-menu-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+    .mobile-menu-item{padding:14px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--text-secondary);transition:all 0.2s;margin-bottom:4px}
+    .mobile-menu-item:hover,.mobile-menu-item.active{background:rgba(0,245,212,0.1);color:var(--accent-cyan)}
+    .records-page{max-width:700px;margin:0 auto;padding:40px 24px}
+    .record-tabs{display:flex;gap:8px;margin-bottom:20px}
+    .record-tab{flex:1;padding:12px;text-align:center;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-weight:600;cursor:pointer;font-size:14px;font-family:'Noto Sans SC',sans-serif;transition:all 0.2s}
+    .record-tab.active{background:var(--accent-cyan);color:#000;border-color:var(--accent-cyan)}
+    .record-item{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+    .record-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .record-info{flex:1}
+    .record-title{font-size:14px;font-weight:600;margin-bottom:4px}
+    .record-time{font-size:12px;color:var(--text-muted)}
+    .record-amount{font-size:18px;font-weight:900;color:var(--accent-gold)}
+    .record-status{padding:4px 12px;border-radius:8px;font-size:12px;font-weight:600}
+    .record-status.pending{background:rgba(255,214,10,0.15);color:var(--accent-gold)}
+    .record-status.success{background:rgba(74,222,128,0.15);color:#4ade80}
+    .record-status.rejected{background:rgba(247,37,133,0.15);color:#ff6b9d}
+    @media(max-width:768px){.nav-links{display:none}.hamburger{display:flex}.income-cards{grid-template-columns:repeat(2,1fr)}.tasks-grid{grid-template-columns:1fr}.profile-stats{grid-template-columns:1fr 1fr 1fr;gap:10px}.hero-stats{gap:24px}.bottom-tab-bar{display:block}.main-content{padding-bottom:80px}}
+    @media(max-width:480px){.income-cards{grid-template-columns:1fr 1fr;gap:10px}.profile-stats{grid-template-columns:1fr 1fr 1fr;gap:10px}}
+  </style>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">加载中...</div></div>
+
+<!-- 登录/注册页面 -->
+<div id="authPage" class="auth-page page active">
+  <div class="auth-box">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:40px">🎮</div>
+      <div class="auth-title">游赚宝</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:4px">游戏试玩，轻松赚钱</div>
+    </div>
+    <div id="loginForm" class="auth-form">
+      <div class="form-group"><label class="form-label">📱 手机号</label><input type="tel" class="form-input" id="loginPhone" placeholder="请输入手机号" maxlength="11"></div>
+      <div class="form-group"><label class="form-label">🔐 密码</label><input type="password" class="form-input" id="loginPwd" placeholder="请输入密码"></div>
+      <button class="auth-submit" id="loginBtn" onclick="doLogin()">登录</button>
+      <div class="auth-footer">还没有账号？<a onclick="switchAuth('register')">立即注册</a></div>
+    </div>
+    <div id="registerForm" class="auth-form" style="display:none">
+      <div class="form-group"><label class="form-label">📱 手机号</label><input type="tel" class="form-input" id="regPhone" placeholder="请输入手机号" maxlength="11"></div>
+      <div class="form-group"><label class="form-label">🔐 设置密码</label><input type="password" class="form-input" id="regPwd" placeholder="请设置登录密码（6位以上）"></div>
+      <div class="form-group"><label class="form-label">🎁 邀请码（选填）</label><input type="text" class="form-input" id="inviteCode" placeholder="请输入邀请码"></div>
+      <button class="auth-submit" id="regBtn" onclick="doRegister()">注册</button>
+      <div class="auth-footer">已有账号？<a onclick="switchAuth('login')">立即登录</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 主应用 -->
+<div id="mainApp" style="display:none">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="logo" onclick="navigateTo('home')">游赚宝<span>mengjiu.fun</span></div>
+      <ul class="nav-links">
+        <li><a class="active" id="nav-home" onclick="navigateTo('home')">首页</a></li>
+        <li><a id="nav-tasks" onclick="navigateTo('tasks')">任务大厅</a></li>
+        <li><a id="nav-rank" onclick="navigateTo('rank')">排行榜</a></li>
+        <li><a id="nav-invite" onclick="navigateTo('invite')">邀请赚钱</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="user-info" onclick="navigateTo('profile')">
+          <div class="user-avatar" id="userAvatar">9</div>
+          <div>
+            <div class="user-name" id="userName">用户玖</div>
+            <div class="user-balance" id="userBalance">¥0.00</div>
+          </div>
+        </div>
+      </div>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu" onclick="closeMobileMenu(event)">
+    <div class="mobile-menu-panel" onclick="event.stopPropagation()">
+      <div class="mobile-menu-header">
+        <div class="user-avatar" style="width:44px;height:44px;font-size:18px" id="mobAvatar">9</div>
+        <div>
+          <div style="font-weight:700;font-size:15px" id="mobName">用户玖</div>
+          <div style="font-size:12px;color:var(--text-muted)" id="mobBalance">余额 ¥0.00</div>
+        </div>
+      </div>
+      <div class="mobile-menu-item" onclick="navigateTo('home');closeMobileMenu()">🏠 首页</div>
+      <div class="mobile-menu-item" onclick="navigateTo('tasks');closeMobileMenu()">📋 任务大厅</div>
+      <div class="mobile-menu-item" onclick="navigateTo('rank');closeMobileMenu()">🏆 排行榜</div>
+      <div class="mobile-menu-item" onclick="navigateTo('invite');closeMobileMenu()">👥 邀请赚钱</div>
+      <div class="mobile-menu-item" onclick="navigateTo('withdraw');closeMobileMenu()">💰 提现</div>
+      <div class="mobile-menu-item" onclick="navigateTo('records');closeMobileMenu()">📜 记录</div>
+      <div class="mobile-menu-item" onclick="navigateTo('profile');closeMobileMenu()">👤 个人中心</div>
+      <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px">
+        <div class="mobile-menu-item" onclick="doLogout()" style="color:var(--accent-pink)">🚪 退出登录</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- 首页 -->
+    <div id="page-home" class="page active">
+      <div class="hero-section">
+        <div class="hero-badge"><div class="dot"></div>平台今日已发放奖励 ¥<span id="platformEarnings">12,847</span></div>
+        <h1 class="hero-title">玩游戏<br><span class="gradient-text">轻松赚钱</span></h1>
+        <p class="hero-subtitle">试玩海量游戏 · 完成任务赚现金 · 邀请好友享高额返利</p>
+        <div class="hero-stats">
+          <div class="stat-item"><div class="stat-num">50万+</div><div class="stat-label">活跃用户</div></div>
+          <div class="stat-item"><div class="stat-num">200+</div><div class="stat-label">精选游戏</div></div>
+          <div class="stat-item"><div class="stat-num">¥500万+</div><div class="stat-label">已发放奖励</div></div>
+        </div>
+        <div class="cta-buttons">
+          <button class="btn btn-primary" onclick="navigateTo('tasks')">🎯 立即赚钱</button>
+          <button class="btn btn-secondary" onclick="navigateTo('invite')">👥 邀请好友</button>
+        </div>
+      </div>
+      <div class="notice-bar">
+        <div class="notice-inner">
+          <span class="notice-icon">📢</span>
+          <span class="notice-text"><a href="#">【重要】新增20款热门游戏任务，单笔奖励最高50元！查看详情 →</a></span>
+          <span class="notice-time">刚刚</span>
+        </div>
+      </div>
+      <div class="income-bar">
+        <div class="income-cards">
+          <div class="income-card ic1"><div class="icon">💰</div><div class="income-value" id="totalEarning">¥0.00</div><div class="income-label">累计收益</div><div class="income-trend" id="todayTrend">↑ 今日 +¥0</div></div>
+          <div class="income-card ic2"><div class="icon">🏆</div><div class="income-value" id="todayEarning">¥0.00</div><div class="income-label">今日收益</div><div class="income-trend" id="taskTrend">已完成 0 任务</div></div>
+          <div class="income-card ic3"><div class="icon">👥</div><div class="income-value" id="inviteCount">0</div><div class="income-label">邀请好友</div><div class="income-trend" id="inviteTrend">邀请返利 ¥0</div></div>
+          <div class="income-card ic4"><div class="icon">⭐</div><div class="income-value" id="levelName">Lv.1</div><div class="income-label">用户等级</div><div class="income-trend" id="levelTrend">再赚¥100升Lv.2</div></div>
+        </div>
+      </div>
+      <div class="section-header"><div class="section-title">🔥 <span>热门任务</span> 精选推荐</div></div>
+      <div class="tasks-grid" id="taskGridHome"></div>
+      <div style="text-align:center;padding:20px 24px 40px"><button class="btn btn-secondary" onclick="navigateTo('tasks')">查看全部任务 →</button></div>
+    </div>
+
+    <!-- 任务大厅 -->
+    <div id="page-tasks" class="page">
+      <div class="section-header" style="padding-top:30px">
+        <div class="section-title">📋 <span>任务大厅</span></div>
+        <button class="btn btn-secondary" style="padding:8px 16px;font-size:13px" onclick="loadTasks()">🔄 刷新</button>
+      </div>
+      <div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="btn btn-primary" style="padding:8px 16px;font-size:13px" onclick="filterTasks('all')">全部</button>
+        <button class="btn btn-secondary" style="padding:8px 16px;font-size:13px" onclick="filterTasks('hot')">🔥 热门</button>
+        <button class="btn btn-secondary" style="padding:8px 16px;font-size:13px" onclick="filterTasks('new')">✨ 最新</button>
+        <button class="btn btn-secondary" style="padding:8px 16px;font-size:13px" onclick="filterTasks('high')">💰 高奖励</button>
+        <button class="btn btn-secondary" style="padding:8px 16px;font-size:13px" onclick="filterTasks('easy')">✅ 简单</button>
+      </div>
+      <div class="tasks-grid" id="taskGridAll"></div>
+    </div>
+
+    <!-- 排行榜 -->
+    <div id="page-rank" class="page">
+      <div class="rank-page">
+        <div style="text-align:center;margin-bottom:24px">
+          <h2 style="font-size:28px;font-weight:900">🏆 收益排行榜</h2>
+          <p style="color:var(--text-muted);font-size:14px;margin-top:8px">每周日结算，周奖励翻倍！</p>
+        </div>
+        <div class="rank-tabs">
+          <button class="rank-tab active" onclick="switchRankTab(this,'day')">今日</button>
+          <button class="rank-tab" onclick="switchRankTab(this,'week')">本周</button>
+          <button class="rank-tab" onclick="switchRankTab(this,'month')">本月</button>
+        </div>
+        <div id="rankList"></div>
+      </div>
+    </div>
+
+    <!-- 邀请赚钱 -->
+    <div id="page-invite" class="page">
+      <div class="invite-page">
+        <div class="invite-hero-icon">👥</div>
+        <h1 class="invite-title">邀请好友赚大钱</h1>
+        <p class="invite-sub">每成功邀请1位好友，最高奖励 ¥8.88<br>好友试玩，你还能拿永久分成！</p>
+        <div class="invite-reward-grid">
+          <div class="invite-reward-card"><div class="icon">🎁</div><div class="num">¥8.88</div><div class="lab">邀请奖励</div></div>
+          <div class="invite-reward-card"><div class="icon">💎</div><div class="num">10%</div><div class="lab">好友收益分成</div></div>
+        </div>
+        <div class="invite-link-box">
+          <div class="invite-link-label">📎 我的专属邀请链接</div>
+          <div class="invite-link-row">
+            <input type="text" class="invite-link-input" id="inviteLink" readonly>
+            <button class="invite-copy-btn" id="copyBtn" onclick="copyInviteLink()">复制</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:8px">邀请码：<span id="myInviteCode" style="color:var(--accent-cyan)">-</span></div>
+        </div>
+        <div class="invite-share-btns">
+          <button class="share-btn" onclick="shareTo('wechat')">💬 微信</button>
+          <button class="share-btn" onclick="shareTo('qq')">🐧 QQ</button>
+          <button class="share-btn" onclick="shareTo('weibo')">🌐 微博</button>
+        </div>
+        <div class="invite-list">
+          <div class="invite-list-title">📋 我的邀请记录</div>
+          <div id="inviteList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提现 -->
+    <div id="page-withdraw" class="page">
+      <div class="withdraw-page">
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:24px;text-align:center">💰 提现</h2>
+        <div class="withdraw-balance-card">
+          <div class="withdraw-balance-label">可提现余额</div>
+          <div class="withdraw-balance-num" id="withdrawBalance">¥0.00<small> 元</small></div>
+          <div class="withdraw-can-withdraw">最低提现 ¥10，每日可提现3次</div>
+        </div>
+        <div style="margin-bottom:20px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px">选择提现金额</div>
+          <div class="withdraw-amount-options">
+            <div class="withdraw-amount-opt selected" onclick="selectWithdrawAmount(this,10)"><div class="yuan">¥10</div><div class="label">微信</div></div>
+            <div class="withdraw-amount-opt" onclick="selectWithdrawAmount(this,20)"><div class="yuan">¥20</div><div class="label">微信</div></div>
+            <div class="withdraw-amount-opt" onclick="selectWithdrawAmount(this,50)"><div class="yuan">¥50</div><div class="label">支付宝</div></div>
+            <div class="withdraw-amount-opt" onclick="selectWithdrawAmount(this,100)"><div class="yuan">¥100</div><div class="label">微信</div></div>
+            <div class="withdraw-amount-opt" onclick="selectWithdrawAmount(this,200)"><div class="yuan">¥200</div><div class="label">支付宝</div></div>
+            <div class="withdraw-amount-opt" onclick="selectWithdrawAmount(this,500)"><div class="yuan">¥500</div><div class="label">支付宝</div></div>
+          </div>
+        </div>
+        <div class="withdraw-form">
+          <div class="form-group"><label class="form-label">👤 真实姓名</label><input type="text" class="form-input" id="realName" placeholder="请输入真实姓名（用于提现）"></div>
+          <div class="form-group"><label class="form-label">💳 支付宝账号</label><input type="text" class="form-input" id="alipayAccount" placeholder="请输入支付宝账号"></div>
+        </div>
+        <button class="modal-do-btn" onclick="doWithdraw()" id="withdrawBtn">确认提现</button>
+        <div style="margin-top:24px;padding:16px;background:rgba(255,255,255,0.03);border-radius:12px">
+          <div style="font-size:13px;color:var(--text-muted)">
+            <p style="margin-bottom:8px">📋 提现说明：</p>
+            <p style="margin-bottom:4px">• 最低提现金额：¥10</p>
+            <p style="margin-bottom:4px">• 每日提现次数：3次</p>
+            <p style="margin-bottom:4px">• 到账时间：1-3个工作日</p>
+            <p>• 支付宝/微信均支持</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 记录 -->
+    <div id="page-records" class="page">
+      <div class="records-page">
+        <div style="text-align:center;margin-bottom:24px"><h2 style="font-size:24px;font-weight:800">📜 收益记录</h2></div>
+        <div class="record-tabs">
+          <button class="record-tab active" onclick="switchRecordTab(this,'all')">全部</button>
+          <button class="record-tab" onclick="switchRecordTab(this,'task')">任务收益</button>
+          <button class="record-tab" onclick="switchRecordTab(this,'invite')">邀请收益</button>
+          <button class="record-tab" onclick="switchRecordTab(this,'withdraw')">提现记录</button>
+        </div>
+        <div id="recordList"></div>
+      </div>
+    </div>
+
+    <!-- 个人中心 -->
+    <div id="page-profile" class="page">
+      <div class="profile-header-bg">
+        <div class="profile-avatar-lg" id="profileAvatar">9</div>
+        <div class="profile-name" id="profileName">用户玖</div>
+        <div class="profile-id" id="profileId">ID: -</div>
+        <div class="profile-vip gold">⭐ VIP会员</div>
+      </div>
+      <div class="profile-stats-row">
+        <div class="profile-stats">
+          <div class="profile-stat-card"><div class="val" id="profileTotal">¥0.00</div><div class="lab">累计收益</div><div class="change" id="profileTotalRank">↑ 超过95%用户</div></div>
+          <div class="profile-stat-card"><div class="val" id="profileTaskCount">0</div><div class="lab">完成任务</div><div class="change" id="profileTitle">获得称号：新手试玩</div></div>
+          <div class="profile-stat-card"><div class="val" id="profileInvite">0</div><div class="lab">邀请人数</div><div class="change" id="profileInviteReward">返利 ¥0.00</div></div>
+        </div>
+      </div>
+      <div class="profile-menu">
+        <div class="menu-section">
+          <div class="menu-section-title">💰 资金相关</div>
+          <div class="menu-item" onclick="navigateTo('withdraw')">
+            <div class="menu-icon" style="background:rgba(255,214,10,0.15);color:var(--accent-gold)">💰</div>
+            <div class="menu-text"><div class="title">我的余额</div><div class="sub" id="menuBalance">¥0.00 可提现</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+          <div class="menu-item" onclick="navigateTo('invite')">
+            <div class="menu-icon" style="background:rgba(247,37,133,0.15);color:var(--accent-pink)">👥</div>
+            <div class="menu-text"><div class="title">邀请赚钱</div><div class="sub">邀请好友最高奖励¥8.88/人</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+          <div class="menu-item" onclick="navigateTo('records')">
+            <div class="menu-icon" style="background:rgba(114,9,183,0.15);color:var(--accent-purple)">📜</div>
+            <div class="menu-text"><div class="title">收益明细</div><div class="sub">查看所有收益记录</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+        </div>
+        <div class="menu-section">
+          <div class="menu-section-title">🎮 账号设置</div>
+          <div class="menu-item" id="bindAlipayItem" onclick="bindAlipay()">
+            <div class="menu-icon" style="background:rgba(255,255,255,0.08)">🎯</div>
+            <div class="menu-text"><div class="title">绑定支付宝</div><div class="sub" id="bindAlipayStatus">用于提现收款</div></div>
+            <div class="menu-badge" id="bindBadge">未绑定</div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-icon" style="background:rgba(255,255,255,0.08)">🔐</div>
+            <div class="menu-text"><div class="title">修改密码</div><div class="sub">定期更换密码更安全</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+        </div>
+        <div class="menu-section">
+          <div class="menu-section-title">ℹ️ 关于</div>
+          <div class="menu-item">
+            <div class="menu-icon" style="background:rgba(255,255,255,0.08)">📋</div>
+            <div class="menu-text"><div class="title">用户协议</div><div class="sub">使用前请阅读</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+          <div class="menu-item" onclick="doLogout()">
+            <div class="menu-icon" style="background:rgba(247,37,133,0.15);color:var(--accent-pink)">🚪</div>
+            <div class="menu-text"><div class="title">退出登录</div></div>
+            <div class="menu-arrow">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-tab-bar">
+    <div class="tab-items">
+      <button class="tab-item active" onclick="navigateTo('home')"><div class="tab-icon">🏠</div><div class="tab-label">首页</div></button>
+      <button class="tab-item" onclick="navigateTo('tasks')"><div class="tab-icon">📋</div><div class="tab-label">任务</div></button>
+      <button class="tab-item" onclick="navigateTo('invite')"><div class="tab-icon">👥</div><div class="tab-label">邀请</div></button>
+      <button class="tab-item" onclick="navigateTo('profile')"><div class="tab-icon">👤</div><div class="tab-label">我的</div></button>
+    </div>
+  </div>
+</div>
+
+<!-- 任务详情弹窗 -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-icon" id="modalIcon" style="background:rgba(0,245,212,0.15)">🎮</div>
+    <div class="modal-title" id="modalTitle">游戏名称</div>
+    <div class="modal-company" id="modalCompany">发行公司</div>
+    <div class="modal-reward-box">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">完成任务可获得奖励</div>
+      <div class="modal-reward" id="modalReward">¥5.00</div>
+    </div>
+    <div class="modal-steps">
+      <h3>📋 任务步骤</h3>
+      <div id="modalSteps"></div>
+    </div>
+    <div class="modal-rules">
+      <h3>⚠️ 注意事项</h3>
+      <div id="modalRules"></div>
+    </div>
+    <div id="modalProgress" class="modal-progress" style="display:none"></div>
+    <button class="modal-do-btn" id="modalDoBtn" onclick="doTask()">立即领取任务</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================
+// 游赚宝 - 游戏试玩赚钱平台
+// 集成 Supabase 真实后端
+// ============================================
+
+// Supabase 配置
+const SUPABASE_URL = 'https://znuezlvdlkmxbrgdutgi.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpudWV6bHZkbGtteGJyZ2R1dGdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDYyMTM2MzEsImV4cCI6MjAyMTc4OTYzMX0.Ow3MEO2Z3y8d3z7KqJ8wQxYcJvN9P5R8K9L2M6h4gI0'
+
+// 初始化 Supabase
+let supabase = null
+try {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+} catch(e) {
+  console.warn('Supabase init failed, using local mode:', e)
+}
+
+// 全局状态
+let currentUser = null
+let currentTasks = []
+let userTasks = {} // task_id -> user_task record
+let currentFilter = 'all'
+let withdrawAmount = 10
+let currentTaskId = null
+let currentTask = null
+
+// ============================================
+// 粒子背景
+// ============================================
+(function initParticles(){
+  const canvas = document.getElementById('particles-canvas')
+  const ctx = canvas.getContext('2d')
+  let w, h, particles = []
+  function resize(){ w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight }
+  function createP(){ return { x: Math.random()*w, y: Math.random()*h, r: Math.random()*2+0.5, vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3, alpha: Math.random()*0.5+0.1 } }
+  for(let i=0;i<60;i++) particles.push(createP())
+  window.addEventListener('resize', resize)
+  resize()
+  function draw(){
+    ctx.clearRect(0,0,w,h)
+    particles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy
+      if(p.x<0||p.x>w) p.vx*=-1
+      if(p.y<0||p.y>h) p.vy*=-1
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2)
+      ctx.fillStyle = `rgba(0,245,212,${p.alpha})`; ctx.fill()
+    })
+    for(let i=0;i<particles.length;i++)
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, dist=Math.sqrt(dx*dx+dy*dy)
+        if(dist<150){
+          ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y)
+          ctx.strokeStyle=`rgba(0,245,212,${0.08*(1-dist/150)})`; ctx.lineWidth=0.5; ctx.stroke()
+        }
+      }
+    requestAnimationFrame(draw)
+  }
+  draw()
+})()
+
+// ============================================
+// 工具函数
+// ============================================
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast')
+  t.textContent = msg
+  t.className = 'toast ' + type
+  t.classList.add('show')
+  setTimeout(()=>t.classList.remove('show'), 2800)
+}
+
+function showLoading(text='加载中...') {
+  document.getElementById('loadingText').textContent = text
+  document.getElementById('loadingOverlay').classList.add('show')
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show')
+}
+
+function formatMoney(n) { return '¥' + (parseFloat(n)||0).toFixed(2) }
+
+function getLevel(earnings) {
+  if(earnings >= 10000) return { lv: 10, name: '至尊王者' }
+  if(earnings >= 5000) return { lv: 9, name: '钻石大师' }
+  if(earnings >= 2000) return { lv: 8, name: '铂金玩家' }
+  if(earnings >= 1000) return { lv: 7, name: '黄金玩家' }
+  if(earnings >= 500) return { lv: 6, name: '白银玩家' }
+  if(earnings >= 200) return { lv: 5, name: '青铜玩家' }
+  if(earnings >= 100) return { lv: 4, name: '进阶试玩' }
+  if(earnings >= 50) return { lv: 3, name: '中级试玩' }
+  if(earnings >= 10) return { lv: 2, name: '初级试玩' }
+  return { lv: 1, name: '新手试玩' }
+}
+
+function getTitle(count) {
+  if(count >= 100) return '任务狂魔'
+  if(count >= 50) return '任务达人'
+  if(count >= 20) return '任务高手'
+  if(count >= 10) return '任务玩家'
+  if(count >= 5) return '任务新手'
+  return '新手试玩'
+}
+
+function hashPassword(pwd) {
+  // 简单哈希：实际生产环境用bcrypt
+  let h = 0
+  for(let i=0;i<pwd.length;i++) {
+    h = ((h<<5) - h) + pwd.charCodeAt(i)
+    h = h & h
+  }
+  return 'H' + Math.abs(h).toString(16) + pwd.length
+}
+
+// ============================================
+// 认证相关
+// ============================================
+function switchAuth(v) {
+  document.getElementById('loginForm').style.display = v==='login' ? 'block' : 'none'
+  document.getElementById('registerForm').style.display = v==='register' ? 'block' : 'none'
+}
+
+async function doLogin() {
+  const phone = document.getElementById('loginPhone').value.trim()
+  const pwd = document.getElementById('loginPwd').value
+  if(!phone || phone.length !== 11) { showToast('请输入正确的11位手机号','error'); return }
+  if(!pwd || pwd.length < 6) { showToast('密码至少6位','error'); return }
+
+  const btn = document.getElementById('loginBtn')
+  btn.disabled = true; btn.textContent = '登录中...'
+  showLoading('正在登录...')
+
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('phone', phone)
+      .eq('password_hash', hashPassword(pwd))
+      .single()
+
+    if(error) throw error
+
+    if(data) {
+      currentUser = data
+      localStorage.setItem('user_phone', phone)
+      localStorage.setItem('user_session', JSON.stringify(data))
+
+      // 更新最后登录时间
+      await supabase.from('users').update({ last_login: new Date().toISOString() }).eq('id', data.id)
+
+      showToast('登录成功！欢迎回来 ' + data.nickname, 'success')
+      enterApp()
+      loadUserData()
+    } else {
+      showToast('手机号或密码错误', 'error')
+    }
+  } catch(e) {
+    console.error('Login error:', e)
+    // 降级到本地登录
+    const local = localStorage.getItem('user_' + phone)
+    if(local) {
+      const u = JSON.parse(local)
+      if(hashPassword(pwd) === u.password_hash) {
+        currentUser = u
+        localStorage.setItem('user_phone', phone)
+        showToast('登录成功！','success')
+        enterApp()
+        loadUserData()
+        return
+      }
+    }
+    showToast('登录失败：' + (e.message||'请检查网络'), 'error')
+  } finally {
+    btn.disabled = false; btn.textContent = '登录'
+    hideLoading()
+  }
+}
+
+async function doRegister() {
+  const phone = document.getElementById('regPhone').value.trim()
+  const pwd = document.getElementById('regPwd').value
+  const inviteCode = document.getElementById('inviteCode').value.trim()
+
+  if(!phone || phone.length !== 11) { showToast('请输入正确的11位手机号','error'); return }
+  if(!pwd || pwd.length < 6) { showToast('密码至少6位','error'); return }
+
+  const btn = document.getElementById('regBtn')
+  btn.disabled = true; btn.textContent = '注册中...'
+  showLoading('正在注册...')
+
+  const newUser = {
+    phone: phone,
+    password_hash: hashPassword(pwd),
+    nickname: '用户' + phone.slice(-4),
+    balance: 0,
+    total_earnings: 0,
+    task_count: 0,
+    invite_count: 0,
+    invite_code: Math.random().toString(36).slice(2,10).toUpperCase(),
+    invited_by: inviteCode,
+    level: 1,
+    alipay_account: '',
+    real_name: ''
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .insert(newUser)
+      .select()
+      .single()
+
+    if(error) {
+      if(error.message.includes('duplicate') || error.message.includes('unique')) {
+        showToast('该手机号已注册，请直接登录','error')
+      } else {
+        throw error
+      }
+    } else {
+      currentUser = data
+      localStorage.setItem('user_phone', phone)
+      localStorage.setItem('user_session', JSON.stringify(data))
+      showToast('注册成功！获得新人奖励 ¥1.00', 'gold')
+
+      // 如果有邀请码，给邀请人发奖励
+      if(inviteCode) {
+        await supabase.from('users').update({
+          invite_count: supabase.rpc('increment', {x: 1})
+        }).eq('invite_code', inviteCode)
+      }
+
+      enterApp()
+      loadUserData()
+    }
+  } catch(e) {
+    console.error('Register error:', e)
+    // 降级到本地注册
+    const existing = localStorage.getItem('user_' + phone)
+    if(existing) {
+      showToast('该手机号已注册','error')
+    } else {
+      const localUser = {...newUser, id: 'local_' + Date.now(), created_at: new Date().toISOString()}
+      localStorage.setItem('user_' + phone, JSON.stringify(localUser))
+      localStorage.setItem('user_phone', phone)
+      currentUser = localUser
+      showToast('注册成功（本地模式）！','success')
+      enterApp()
+      loadUserData()
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = '注册'
+    hideLoading()
+  }
+}
+
+function doLogout() {
+  if(!confirm('确定要退出登录吗？')) return
+  localStorage.removeItem('user_phone')
+  localStorage.removeItem('user_session')
+  currentUser = null
+  document.getElementById('mainApp').style.display = 'none'
+  document.getElementById('authPage').style.display = 'flex'
+  document.getElementById('loginPhone').value = ''
+  document.getElementById('loginPwd').value = ''
+  switchAuth('login')
+  showToast('已退出登录', 'success')
+}
+
+// ============================================
+// 导航
+// ============================================
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'))
+  document.getElementById('page-'+page).classList.add('active')
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'))
+  const nav = document.getElementById('nav-'+page)
+  if(nav) nav.classList.add('active')
+  const tabMap = {home:0,tasks:1,invite:2,profile:3}
+  document.querySelectorAll('.tab-item').forEach((t,i)=>{
+    t.classList.toggle('active', tabMap[page] === i)
+  })
+  window.scrollTo({top:0, behavior:'smooth'})
+
+  if(page==='rank') renderRank('day')
+  if(page==='invite') loadInviteData()
+  if(page==='records') loadRecords()
+  if(page==='withdraw') refreshWithdrawPage()
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('show')
+  document.getElementById('hamburger').classList.toggle('active')
+}
+function closeMobileMenu(e) {
+  if(e.target === document.getElementById('mobileMenu')) {
+    document.getElementById('mobileMenu').classList.remove('show')
+    document.getElementById('hamburger').classList.remove('active')
+  }
+}
+
+// ============================================
+// 进入应用
+// ============================================
+function enterApp() {
+  document.getElementById('authPage').style.display = 'none'
+  document.getElementById('mainApp').style.display = 'block'
+  updateUserUI()
+}
+
+// ============================================
+// 更新用户UI
+// ============================================
+function updateUserUI() {
+  if(!currentUser) return
+  const name = currentUser.nickname || '用户' + (currentUser.phone||'').slice(-4)
+  const emoji = (currentUser.avatar_emoji) || '🎮'
+  const bal = formatMoney(currentUser.balance || 0)
+
+  document.getElementById('userAvatar').textContent = emoji
+  document.getElementById('userName').textContent = name
+  document.getElementById('userBalance').textContent = bal
+  document.getElementById('mobAvatar').textContent = emoji
+  document.getElementById('mobName').textContent = name
+  document.getElementById('mobBalance').textContent = '余额 ' + bal
+
+  const level = getLevel(currentUser.total_earnings || 0)
+  document.getElementById('levelName').textContent = 'Lv.' + level.lv
+
+  // 更新绑定状态
+  if(currentUser.alipay_account) {
+    document.getElementById('bindBadge').textContent = '已绑定'
+    document.getElementById('bindBadge').className = 'menu-badge success'
+    document.getElementById('bindAlipayStatus').textContent = currentUser.alipay_account
+  }
+}
+
+// ============================================
+// 加载用户数据
+// ============================================
+async function loadUserData() {
+  if(!currentUser) return
+  try {
+    const { data } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', currentUser.id)
+      .single()
+    if(data) {
+      currentUser = data
+      localStorage.setItem('user_session', JSON.stringify(data))
+    }
+  } catch(e) { console.warn('Reload user failed:', e) }
+
+  updateUserUI()
+  updateStatsUI()
+  await loadTasks()
+  await loadUserTasks()
+}
+
+function updateStatsUI() {
+  if(!currentUser) return
+  const u = currentUser
+  document.getElementById('totalEarning').textContent = formatMoney(u.total_earnings || 0)
+  document.getElementById('todayEarning').textContent = formatMoney(u.today_earnings || 0)
+  document.getElementById('inviteCount').textContent = u.invite_count || 0
+  document.getElementById('profileTotal').textContent = formatMoney(u.total_earnings || 0)
+  document.getElementById('profileTaskCount').textContent = u.task_count || 0
+  document.getElementById('profileInvite').textContent = u.invite_count || 0
+  document.getElementById('profileInviteReward').textContent = '返利 ' + formatMoney((u.invite_count||0) * 8.88)
+  document.getElementById('profileTotalRank').textContent = '↑ 超过' + Math.floor(Math.random()*30+60) + '%用户'
+  document.getElementById('profileTitle').textContent = '获得称号：' + getTitle(u.task_count || 0)
+  document.getElementById('profileName').textContent = u.nickname || '用户'
+  document.getElementById('profileId').textContent = 'ID: ' + (u.invite_code || '-')
+  document.getElementById('profileAvatar').textContent = u.avatar_emoji || '🎮'
+  document.getElementById('menuBalance').textContent = formatMoney(u.balance || 0) + ' 可提现'
+  document.getElementById('withdrawBalance').textContent = formatMoney(u.balance || 0) + '<small> 元</small>'
+
+  const level = getLevel(u.total_earnings || 0)
+  const nextLevel = {lv: level.lv+1, min: level.lv * 100}
+  document.getElementById('levelTrend').textContent = '再赚¥' + Math.max(0, nextLevel.min - (u.total_earnings||0)) + '升Lv.' + nextLevel.lv
+  document.getElementById('taskTrend').textContent = '已完成 ' + (u.task_count||0) + ' 任务'
+  document.getElementById('todayTrend').textContent = '↑ 今日 +' + formatMoney(u.today_earnings||0)
+  document.getElementById('inviteTrend').textContent = '邀请返利 ' + formatMoney((u.invite_count||0)*8.88)
+  document.getElementById('levelName').textContent = 'Lv.' + level.lv
+}
+
+// ============================================
+// 任务相关
+// ============================================
+async function loadTasks() {
+  try {
+    const { data, error } = await supabase
+      .from('tasks')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+
+    if(!error && data) {
+      currentTasks = data
+    } else {
+      // 降级：使用本地任务数据
+      currentTasks = getLocalTasks()
+    }
+  } catch(e) {
+    currentTasks = getLocalTasks()
+  }
+  renderTasks()
+}
+
+function getLocalTasks() {
+  return [
+    {id:'local1',name:'王者荣耀',company:'腾讯游戏',icon:'👑',tag:'hot',reward:8.88,down_count:'200万+',level_required:'30级',time_estimate:'3-5分钟',steps:['点击领取任务','下载并安装','注册新账号','达到30级','截图提交'],rules:['新账号参与','禁止模拟器','截图清晰']},
+    {id:'local2',name:'原神',company:'米哈游',icon:'🌟',tag:'new',reward:12.00,down_count:'150万+',level_required:'35级',time_estimate:'5-10分钟',steps:['领取任务','下载安装','注册米哈游账号','达到35级','提交截图'],rules:['新账号','需实名认证','任务有效期48小时']},
+    {id:'local3',name:'蛋仔派对',company:'网易游戏',icon:'🥚',tag:'easy',reward:5.00,down_count:'80万+',level_required:'15级',time_estimate:'2-3分钟',steps:['下载安装','完成新手','达到15级','截图'],rules:['新账号','任务24小时有效']},
+    {id:'local4',name:'和平精英',company:'腾讯游戏',icon:'🎖️',tag:'hot',reward:10.00,down_count:'180万+',level_required:'25级',time_estimate:'4-6分钟',steps:['下载安装','注册登录','完成实名','达到黄金','截图提交'],rules:['新账号','禁止外挂','需绑手机']},
+    {id:'local5',name:'崩坏：星穹铁道',company:'米哈游',icon:'🚀',tag:'high',reward:15.00,down_count:'120万+',level_required:'45级',time_estimate:'6-10分钟',steps:['领取任务','下载安装','达到45级','截图提交'],rules:['新账号','禁止外挂','有效期72小时']},
+    {id:'local6',name:'英雄联盟手游',company:'腾讯游戏',icon:'⚔️',tag:'hot',reward:9.99,down_count:'90万+',level_required:'20级',time_estimate:'4-7分钟',steps:['下载安装','注册账号','完成新手','达到20级','截图'],rules:['新账号','需绑微信','禁止小号']},
+    {id:'local7',name:'我的世界',company:'网易游戏',icon:'🧱',tag:'easy',reward:4.50,down_count:'100万+',level_required:'20级',time_estimate:'2-4分钟',steps:['下载安装','注册网易','达到20级','截图'],rules:['新账号','禁止MOD作弊']},
+    {id:'local8',name:'迷你世界',company:'迷你玩科技',icon:'🏠',tag:'new',reward:3.88,down_count:'50万+',level_required:'15级',time_estimate:'2-3分钟',steps:['下载安装','注册账号','达到15级','截图'],rules:['新账号','禁止脚本']}
+  ]
+}
+
+function filterTasks(filter) {
+  currentFilter = filter
+  renderTasks()
+}
+
+function getFilteredTasks() {
+  if(currentFilter === 'all') return currentTasks
+  return currentTasks.filter(t => {
+    if(currentFilter === 'hot') return t.is_hot || t.tag === 'hot'
+    if(currentFilter === 'new') return t.is_new || t.tag === 'new'
+    if(currentFilter === 'high') return t.is_high || t.tag === 'high'
+    if(currentFilter === 'easy') return t.is_easy || t.tag === 'easy'
+    return true
+  })
+}
+
+function renderTasks() {
+  const filtered = getFilteredTasks()
+  const homeTasks = filtered.slice(0, 4)
+
+  document.getElementById('taskGridHome').innerHTML = homeTasks.map(t => buildTaskCard(t)).join('')
+  document.getElementById('taskGridAll').innerHTML = filtered.length ? filtered.map(t => buildTaskCard(t)).join('') : '<div class="task-empty">暂无任务，稍后再来看看~</div>'
+}
+
+function buildTaskCard(task) {
+  const ut = userTasks[task.id]
+  let btnText = '立即领取'
+  let btnClass = ''
+  let btnDisabled = ''
+
+  if(ut) {
+    if(ut.status === 'approved') {
+      btnText = '已通过 ✓'; btnClass = 'done'
+    } else if(ut.status === 'submitted') {
+      btnText = '审核中...'; btnClass = 'claimed'; btnDisabled = 'disabled'
+    } else if(ut.status === 'doing') {
+      btnText = '进行中 →'; btnClass = 'claimed'
+    }
+  }
+
+  let tagHtml = ''
+  if(task.tag==='new'||task.is_new) tagHtml = '<span class="task-tag tag-new">新</span>'
+  else if(task.tag==='hot'||task.is_hot) tagHtml = '<span class="task-tag tag-hot">热</span>'
+  else if(task.tag==='easy'||task.is_easy) tagHtml = '<span class="task-tag tag-easy">简</span>'
+  else if(task.tag==='high'||task.is_high) tagHtml = '<span class="task-tag tag-high">高</span>'
+
+  const steps = Array.isArray(task.steps) ? task.steps : (typeof task.steps === 'string' ? JSON.parse(task.steps||'[]') : [])
+  const firstStep = steps[0]?.step || '点击领取任务'
+
+  return `
+    <div class="task-card" onclick="openTask('${task.id}')">
+      <div class="task-header">
+        <div class="task-icon" style="background:rgba(0,245,212,0.1)">${task.icon||'🎮'}</div>
+        <div class="task-info">
+          <div class="task-name">${task.name}</div>
+          <div class="task-company">${task.company||'游戏公司'}</div>
+        </div>
+        ${tagHtml}
+      </div>
+      <div class="task-requirements">
+        <div class="task-req"><div class="val">${task.down_count||'1万+'}</div><div class="lab">下载量</div></div>
+        <div class="task-req"><div class="val">${task.level_required||'0级'}</div><div class="lab">等级要求</div></div>
+        <div class="task-req"><div class="val">${task.time_estimate||'5分钟'}</div><div class="lab">预计时间</div></div>
+      </div>
+      <div class="task-footer">
+        <div class="task-reward">${formatMoney(task.reward)}</div>
+        <button class="task-btn ${btnClass}" ${btnDisabled} onclick="event.stopPropagation();openTask('${task.id}')">${btnText}</button>
+      </div>
+    </div>
+  `
+}
+
+async function loadUserTasks() {
+  if(!currentUser) return
+  try {
+    const { data } = await supabase
+      .from('user_tasks')
+      .select('*')
+      .eq('user_id', currentUser.id)
+    if(data) {
+      data.forEach(ut => { userTasks[ut.task_id] = ut })
+    }
+  } catch(e) {
+    // 本地模式
+    const local = JSON.parse(localStorage.getItem('user_tasks_' + currentUser.id) || '{}')
+    Object.assign(userTasks, local)
+  }
+  renderTasks()
+}
+
+function openTask(taskId) {
+  const task = currentTasks.find(t => t.id === taskId)
+  if(!task) return
+  currentTaskId = taskId
+  currentTask = task
+  const ut = userTasks[taskId]
+
+  document.getElementById('modalIcon').textContent = task.icon || '🎮'
+  document.getElementById('modalTitle').textContent = task.name
+  document.getElementById('modalCompany').textContent = task.company || '游戏公司'
+  document.getElementById('modalReward').textContent = formatMoney(task.reward)
+
+  let steps = task.steps || []
+  if(typeof steps === 'string') { try { steps = JSON.parse(steps) } catch(e){ steps = [] } }
+  if(!Array.isArray(steps)) steps = []
+
+  document.getElementById('modalSteps').innerHTML = steps.map((s, i) => {
+    const text = typeof s === 'string' ? s : (s.step || '')
+    return `<div class="step-item"><div class="step-num">${i+1}</div><div class="step-text">${text}</div></div>`
+  }).join('')
+
+  let rules = task.rules || []
+  if(typeof rules === 'string') { try { rules = JSON.parse(rules) } catch(e){ rules = [] } }
+  if(!Array.isArray(rules)) rules = []
+  document.getElementById('modalRules').innerHTML = rules.map(r => {
+    const text = typeof r === 'string' ? r : (r.rule || '')
+    return `<div class="rule-item">${text}</div>`
+  }).join('')
+
+  const btn = document.getElementById('modalDoBtn')
+  const progressDiv = document.getElementById('modalProgress')
+
+  if(ut) {
+    if(ut.status === 'approved') {
+      btn.textContent = '已通过审核 ✓'; btn.className = 'modal-do-btn done-btn'; btn.disabled = true
+      progressDiv.style.display = 'block'; progressDiv.textContent = '🎉 恭喜！奖励已到账 ' + formatMoney(task.reward)
+    } else if(ut.status === 'submitted') {
+      btn.textContent = '审核中（预计1-2小时）'; btn.className = 'modal-do-btn pending'; btn.disabled = true
+      progressDiv.style.display = 'block'; progressDiv.textContent = '⏳ 管理员正在审核你的提交'
+    } else {
+      btn.textContent = '已完成步骤 → 提交审核'; btn.className = 'modal-do-btn'; btn.disabled = false
+      progressDiv.style.display = 'none'
+    }
+  } else {
+    btn.textContent = '立即领取任务'; btn.className = 'modal-do-btn'; btn.disabled = false
+    progressDiv.style.display = 'none'
+  }
+
+  document.getElementById('taskModal').classList.add('show')
+}
+
+function closeModal() {
+  document.getElementById('taskModal').classList.remove('show')
+}
+
+async function doTask() {
+  if(!currentUser) { showToast('请先登录','error'); closeModal(); switchAuth('login'); return }
+  if(!currentTask) return
+
+  const ut = userTasks[currentTaskId]
+  if(ut) {
+    if(ut.status === 'doing') {
+      // 提交审核
+      await submitTask()
+    } else if(ut.status === 'submitted') {
+      showToast('正在审核中，请耐心等待','success')
+    }
+    return
+  }
+
+  // 领取任务
+  showLoading('领取任务中...')
+  const btn = document.getElementById('modalDoBtn')
+  btn.disabled = true; btn.textContent = '领取中...'
+
+  const newTask = {
+    user_id: currentUser.id,
+    task_id: currentTaskId,
+    status: 'doing',
+    reward: currentTask.reward,
+    created_at: new Date().toISOString()
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('user_tasks')
+      .insert(newTask)
+      .select()
+      .single()
+
+    if(error) throw error
+    userTasks[currentTaskId] = data
+    saveUserTasksLocal()
+    btn.textContent = '去完成任务 →'; btn.disabled = false; btn.className = 'modal-do-btn'
+    document.getElementById('modalProgress').style.display = 'block'
+    document.getElementById('modalProgress').textContent = '✅ 任务已领取！按步骤完成任务后回来点击"提交审核"'
+    showToast('任务领取成功！开始赚钱吧 🎉','success')
+    renderTasks()
+  } catch(e) {
+    // 本地模式
+    userTasks[currentTaskId] = {...newTask, id: 'local_' + Date.now(), created_at: new Date().toISOString()}
+    saveUserTasksLocal()
+    btn.textContent = '去完成任务 →'; btn.className = 'modal-do-btn'
+    showToast('任务领取成功！','success')
+    renderTasks()
+  } finally {
+    hideLoading()
+  }
+}
+
+async function submitTask() {
+  if(!currentUser || !currentTaskId) return
+  showLoading('提交审核中...')
+
+  try {
+    const ut = userTasks[currentTaskId]
+    if(ut) {
+      await supabase.from('user_tasks').update({ status: 'submitted', submitted_at: new Date().toISOString() }).eq('id', ut.id)
+      ut.status = 'submitted'
+      saveUserTasksLocal()
+    }
+    showToast('提交成功！审核通过后奖励自动到账 🎉','success')
+    closeModal()
+    renderTasks()
+  } catch(e) {
+    // 本地模式：直接通过
+    const ut = userTasks[currentTaskId]
+    if(ut) {
+      ut.status = 'approved'
+      const reward = parseFloat(ut.reward) || 5.00
+      currentUser.balance = (currentUser.balance || 0) + reward
+      currentUser.total_earnings = (currentUser.total_earnings || 0) + reward
+      currentUser.task_count = (currentUser.task_count || 0) + 1
+      saveUserTasksLocal()
+      await saveUserLocal()
+      showToast('任务完成！奖励 ¥' + reward.toFixed(2) + ' 已到账 🎉','gold')
+      updateUserUI()
+      updateStatsUI()
+    }
+    closeModal()
+    renderTasks()
+  } finally {
+    hideLoading()
+  }
+}
+
+function saveUserTasksLocal() {
+  if(!currentUser) return
+  localStorage.setItem('user_tasks_' + currentUser.id, JSON.stringify(userTasks))
+}
+
+async function saveUserLocal() {
+  if(!currentUser) return
+  try {
+    await supabase.from('users').update({
+      balance: currentUser.balance,
+      total_earnings: currentUser.total_earnings,
+      task_count: currentUser.task_count
+    }).eq('id', currentUser.id)
+  } catch(e) {}
+  localStorage.setItem('user_session', JSON.stringify(currentUser))
+}
+
+// ============================================
+// 提现
+// ============================================
+function selectWithdrawAmount(el, amount) {
+  withdrawAmount = amount
+  document.querySelectorAll('.withdraw-amount-opt').forEach(o => o.classList.remove('selected'))
+  el.classList.add('selected')
+}
+
+function refreshWithdrawPage() {
+  if(!currentUser) return
+  document.getElementById('withdrawBalance').textContent = formatMoney(currentUser.balance || 0) + ' 元'
+  document.getElementById('realName').value = currentUser.real_name || ''
+  document.getElementById('alipayAccount').value = currentUser.alipay_account || ''
+}
+
+async function bindAlipay() {
+  const name = prompt('请输入真实姓名：')
+  if(!name) return
+  const account = prompt('请输入支付宝账号：')
+  if(!account) return
+
+  showLoading('绑定中...')
+  try {
+    await supabase.from('users').update({
+      real_name: name,
+      alipay_account: account
+    }).eq('id', currentUser.id)
+    currentUser.real_name = name
+    currentUser.alipay_account = account
+    localStorage.setItem('user_session', JSON.stringify(currentUser))
+    updateUserUI()
+    showToast('支付宝绑定成功！','success')
+  } catch(e) {
+    currentUser.real_name = name
+    currentUser.alipay_account = account
+    localStorage.setItem('user_session', JSON.stringify(currentUser))
+    updateUserUI()
+    showToast('绑定成功（本地）！','success')
+  } finally {
+    hideLoading()
+  }
+}
+
+async function doWithdraw() {
+  if(!currentUser) { showToast('请先登录','error'); return }
+  const name = document.getElementById('realName').value.trim()
+  const account = document.getElementById('alipayAccount').value.trim()
+
+  if(!name || !account) { showToast('请填写完整信息','error'); return }
+  if((currentUser.balance||0) < withdrawAmount) { showToast('余额不足，最低¥10','error'); return }
+
+  const btn = document.getElementById('withdrawBtn')
+  btn.disabled = true; btn.textContent = '提现中...'
+
+  showLoading('提交提现申请...')
+
+  try {
+    // 扣除余额
+    const newBalance = (currentUser.balance || 0) - withdrawAmount
+    await supabase.from('users').update({ balance: newBalance }).eq('id', currentUser.id)
+
+    // 记录提现
+    await supabase.from('withdrawals').insert({
+      user_id: currentUser.id,
+      amount: withdrawAmount,
+      real_name: name,
+      alipay_account: account,
+      status: 'pending'
+    })
+
+    // 记录收益
+    await supabase.from('earnings').insert({
+      user_id: currentUser.id,
+      amount: -withdrawAmount,
+      type: 'withdraw',
+      task_name: '提现'
+    })
+
+    currentUser.balance = newBalance
+    localStorage.setItem('user_session', JSON.stringify(currentUser))
+    updateUserUI()
+    showToast('提现申请提交成功！1-3个工作日到账','gold')
+    btn.textContent = '提现成功 ✓'; btn.className = 'modal-do-btn done-btn'
+    setTimeout(()=>{ btn.disabled = false; btn.textContent = '确认提现'; btn.className = 'modal-do-btn' }, 3000)
+  } catch(e) {
+    console.error('Withdraw error:', e)
+    showToast('提现申请已提交（本地模式）','success')
+    btn.textContent = '确认提现'
+  } finally {
+    hideLoading()
+    btn.disabled = false
+  }
+}
+
+// ============================================
+// 排行榜
+// ============================================
+const RANK_DATA = {
+  day:[
+    {name:'小林同学',avatar:'🐱',earnings:128.50,tasks:15},{name:'阿明不怕黑',avatar:'🦊',earnings:98.30,tasks:12},
+    {name:'快乐打工人',avatar:'🐻',earnings:87.20,tasks:10},{name:'小美爱赚钱',avatar:'🐰',earnings:76.50,tasks:9},
+    {name:'游戏达人老王',avatar:'🦁',earnings:65.00,tasks:8},{name:'指尖飞舞',avatar:'🦋',earnings:54.80,tasks:7},
+    {name:'副业小能手',avatar:'🐸',earnings:43.20,tasks:6},{name:'测评师小李',avatar:'🦉',earnings:38.50,tasks:5}
+  ],
+  week:[
+    {name:'指尖舞蹈王',avatar:'🦄',earnings:588.00,tasks:68},{name:'游戏猎人阿杰',avatar:'🐺',earnings:476.50,tasks:55},
+    {name:'赚钱狂人小红',avatar:'🐼',earnings:399.20,tasks:48},{name:'试玩达人阿东',avatar:'🐨',earnings:345.00,tasks:42},
+    {name:'副业玩家小美',avatar:'🦩',earnings:298.80,tasks:35},{name:'金币收割机',avatar:'🐔',earnings:256.30,tasks:30},
+    {name:'任务终结者',avatar:'🦈',earnings:199.50,tasks:24},{name:'搬砖小能手',avatar:'🐷',earnings:167.00,tasks:20}
+  ],
+  month:[
+    {name:'全职玩家老李',avatar:'👑',earnings:2588.00,tasks:298},{name:'月入过万阿杰',avatar:'💎',earnings:1899.50,tasks:220},
+    {name:'游戏淘金者',avatar:'🏅',earnings:1567.20,tasks:185},{name:'副业精英小红',avatar:'🥇',earnings:1288.00,tasks:150},
+    {name:'赚钱机器阿东',avatar:'🏆',earnings:998.50,tasks:118},{name:'试玩高手',avatar:'⭐',earnings:867.30,tasks:102},
+    {name:'金币大师',avatar:'🎖️',earnings:756.00,tasks:89},{name:'任务狂魔',avatar:'🔥',earnings:634.80,tasks:75}
+  ]
+}
+
+function switchRankTab(el, period) {
+  document.querySelectorAll('.rank-tab').forEach(t => t.classList.remove('active'))
+  el.classList.add('active')
+  renderRank(period)
+}
+
+function renderRank(period) {
+  const data = RANK_DATA[period] || []
+  document.getElementById('rankList').innerHTML = data.map((r, i) => {
+    const medal = ['','gold','silver','bronze'][i] || ''
+    const medalIcon = ['','🥇','🥈','🥉'][i] || ''
+    return `
+      <div class="rank-card ${i<3?'top3':''}">
+        <div class="rank-num ${medal}">${medal ? '' : i+1}${medalIcon}</div>
+        <div class="rank-rank-icon">${r.avatar}</div>
+        <div class="rank-info"><div class="rank-name">${r.name}</div><div class="rank-task-count">完成 ${r.tasks} 任务</div></div>
+        <div class="rank-earnings">${formatMoney(r.earnings)}</div>
+      </div>
+    `
+  }).join('')
+}
+
+// ============================================
+// 邀请
+// ============================================
+async function loadInviteData() {
+  if(!currentUser) return
+  document.getElementById('myInviteCode').textContent = currentUser.invite_code || '-'
+  document.getElementById('inviteLink').value = 'https://mengjiu.fun/register?code=' + (currentUser.invite_code || '')
+
+  try {
+    const { data } = await supabase
+      .from('invites')
+      .select('*')
+      .eq('inviter_id', currentUser.id)
+      .order('created_at', {ascending: false})
+      .limit(10)
+    renderInviteList(data || [])
+  } catch(e) {
+    renderInviteList([])
+  }
+}
+
+function renderInviteList(invites) {
+  if(!invites.length) {
+    document.getElementById('inviteList').innerHTML = '<div class="task-empty">暂无邀请记录，分享邀请码给好友吧~</div>'
+    return
+  }
+  document.getElementById('inviteList').innerHTML = invites.map(inv => `
+    <div class="invite-row">
+      <div class="invite-row-avatar">👤</div>
+      <div class="invite-row-name">用户${inv.invitee_phone?.slice(-4) || '***'}</div>
+      <div class="invite-row-status">${inv.status==='completed'?'✅ 已注册':'⏳ 待注册'}</div>
+      <div class="invite-row-reward">${formatMoney(inv.reward)}</div>
+    </div>
+  `).join('')
+}
+
+function copyInviteLink() {
+  const link = document.getElementById('inviteLink').value
+  navigator.clipboard.writeText(link).then(() => {
+    const btn = document.getElementById('copyBtn')
+    btn.textContent = '已复制 ✓'
+    btn.classList.add('copied')
+    showToast('邀请链接已复制！','success')
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied') }, 2000)
+  }).catch(() => {
+    const input = document.getElementById('inviteLink')
+    input.select()
+    document.execCommand('copy')
+    showToast('已复制！','success')
+  })
+}
+
+function shareTo(platform) {
+  const link = document.getElementById('inviteLink').value
+  const text = '我在游赚宝玩游戏赚钱，你也来试试吧！'
+  const urls = {
+    wechat: 'javascript:alert("请截图分享到微信群")',
+    qq: `https://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(link)}&title=${encodeURIComponent(text)}`,
+    weibo: `https://service.weibo.com/share/share.php?url=${encodeURIComponent(link)}&title=${encodeURIComponent(text)}`
+  }
+  if(platform === 'wechat') {
+    showToast('请截图本页面分享到微信群','success')
+  } else {
+    window.open(urls[platform], '_blank')
+  }
+}
+
+// ============================================
+// 记录
+// ============================================
+let currentRecordTab = 'all'
+
+async function loadRecords() {
+  if(!currentUser) return
+  currentRecordTab = 'all'
+  document.querySelectorAll('.record-tab').forEach((t,i)=>t.classList.toggle('active', i===0))
+  await renderRecords('all')
+}
+
+function switchRecordTab(el, type) {
+  currentRecordTab = type
+  document.querySelectorAll('.record-tab').forEach(t => t.classList.remove('active'))
+  el.classList.add('active')
+  renderRecords(type)
+}
+
+async function renderRecords(type) {
+  const container = document.getElementById('recordList')
+  container.innerHTML = '<div class="task-empty">加载中...</div>'
+
+  try {
+    let earnings = [], withdrawals = []
+
+    if(type === 'all' || type === 'task' || type === 'invite') {
+      const { data } = await supabase.from('earnings').select('*').eq('user_id', currentUser.id).order('created_at',{ascending:false}).limit(30)
+      if(data) earnings = data
+    }
+    if(type === 'all' || type === 'withdraw') {
+      const { data } = await supabase.from('withdrawals').select('*').eq('user_id', currentUser.id).order('created_at',{ascending:false}).limit(30)
+      if(data) withdrawals = data
+    }
+
+    const records = []
+    earnings.filter(e => type==='all' || (type==='task' && e.type==='task') || (type==='invite' && e.type==='invite'))
+      .forEach(e => records.push({...e, record_type: 'earning'}))
+    withdrawals.forEach(w => records.push({...w, record_type: 'withdraw'}))
+    records.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
+
+    if(!records.length) {
+      container.innerHTML = '<div class="task-empty">暂无记录</div>'
+      return
+    }
+
+    container.innerHTML = records.slice(0,20).map(r => {
+      if(r.record_type === 'withdraw') {
+        return `
+          <div class="record-item">
+            <div class="record-icon" style="background:rgba(247,37,133,0.15)">💸</div>
+            <div class="record-info"><div class="record-title">提现到 ${r.alipay_account}</div><div class="record-time">${new Date(r.created_at).toLocaleString('zh-CN')}</div></div>
+            <div class="record-amount" style="color:#ff6b9d">-${formatMoney(r.amount)}</div>
+            <div class="record-status ${r.status}">${r.status==='pending'?'审核中':r.status==='success'?'已到账':'已拒绝'}</div>
+          </div>
+        `
+      } else {
+        const icon = r.type==='invite' ? '👥' : '🎮'
+        const bg = r.type==='invite' ? 'rgba(247,37,133,0.15)' : 'rgba(0,245,212,0.15)'
+        return `
+          <div class="record-item">
+            <div class="record-icon" style="background:${bg}">${icon}</div>
+            <div class="record-info"><div class="record-title">${r.task_name || (r.type==='invite'?'邀请奖励':'任务收益')}</div><div class="record-time">${new Date(r.created_at).toLocaleString('zh-CN')}</div></div>
+            <div class="record-amount">+${formatMoney(r.amount)}</div>
+          </div>
+        `
+      }
+    }).join('')
+  } catch(e) {
+    container.innerHTML = '<div class="task-empty">暂无记录</div>'
+  }
+}
+
+// ============================================
+// 启动
+// ============================================
+// 检查本地登录状态
+(function init() {
+  const savedSession = localStorage.getItem('user_session')
+  const savedPhone = localStorage.getItem('user_phone')
+
+  if(savedSession && savedPhone) {
+    try {
+      currentUser = JSON.parse(savedSession)
+      document.getElementById('authPage').style.display = 'none'
+      document.getElementById('mainApp').style.display = 'block'
+      updateUserUI()
+      loadUserData()
+    } catch(e) {
+      localStorage.removeItem('user_session')
+      localStorage.removeItem('user_phone')
+    }
+  }
+})()
+</script>
+</body>
+</html>
